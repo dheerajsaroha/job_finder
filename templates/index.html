@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Job Finder — Fresher & Intern (India + Foreign)</title>
+
+  <style>
+    :root{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial}
+
+    /* Theme variables */
+    :root{
+      --bg:#0b1020;
+      --fg:#e8ecff;
+      --muted:rgba(232,236,255,.85);
+      --card:#111a33;
+      --border:#26345f;
+      --panel:#0c1329;
+      --panel2:#0b1126;
+      --accent:#6aa3ff;
+      --accentText:#071023;
+      --good:#2aa56b;
+      --bad:#ff6a6a;
+      --shadow:rgba(0,0,0,.25);
+      --skeleton:rgba(255,255,255,.08);
+    }
+    body.light{
+      --bg:#f6f7fb;
+      --fg:#0f172a;
+      --muted:rgba(15,23,42,.75);
+      --card:#ffffff;
+      --border:#d7dcee;
+      --panel:#f1f4ff;
+      --panel2:#eef2ff;
+      --accent:#2563eb;
+      --accentText:#ffffff;
+      --good:#16a34a;
+      --bad:#dc2626;
+      --shadow:rgba(2,6,23,.08);
+      --skeleton:rgba(2,6,23,.08);
+    }
+
+    body{margin:0;background:var(--bg);color:var(--fg)}
+    a{color:color-mix(in oklab, var(--accent) 75%, var(--fg));text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    .page{min-height:100vh;display:flex;flex-direction:column}
+    .wrap{max-width:1180px;margin:0 auto;padding:18px 18px 28px}
+
+    /* Navbar */
+    .nav{
+      position:sticky;top:0;z-index:50;
+      background:color-mix(in oklab, var(--bg) 70%, transparent);
+      backdrop-filter:blur(10px);
+      border-bottom:1px solid var(--border);
+    }
+    .nav-inner{max-width:1180px;margin:0 auto;padding:12px 18px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+    .brand{display:flex;gap:10px;align-items:center}
+    .logo{
+      width:34px;height:34px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent),#a38bff);
+      display:grid;place-items:center;font-weight:900;color:var(--accentText)
+    }
+    .brand-title{display:flex;flex-direction:column;line-height:1.05}
+    .brand-title b{font-size:14px}
+    .brand-title span{font-size:11px;color:var(--muted)}
+
+    .nav-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-left:auto}
+    .pill{
+      padding:6px 10px;border-radius:999px;border:1px solid color-mix(in oklab, var(--border) 90%, transparent);
+      background:var(--panel);
+      font-size:12px;display:flex;gap:8px;align-items:center
+    }
+    .pill strong{font-weight:900}
+    .btn{
+      padding:9px 12px;border:0;border-radius:12px;
+      background:var(--accent);color:var(--accentText);font-weight:900;cursor:pointer
+    }
+    .btn.secondary{background:var(--panel);color:var(--fg);border:1px solid var(--border)}
+    .btn:disabled{opacity:.6;cursor:not-allowed}
+
+    .seg{display:flex;border:1px solid var(--border);border-radius:999px;overflow:hidden;background:var(--panel)}
+    .seg button{padding:8px 12px;border:0;background:transparent;color:var(--fg);cursor:pointer;font-size:12px}
+    .seg button.active{background:var(--accent);color:var(--accentText);font-weight:900}
+
+    /* Main */
+    .grid{display:grid;grid-template-columns:340px 1fr;gap:14px;margin-top:14px}
+    @media(max-width:980px){.grid{grid-template-columns:1fr}}
+    .card{
+      background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;
+      box-shadow:0 10px 30px var(--shadow)
+    }
+    h1{margin:0;font-size:18px}
+    .hint{font-size:12px;color:var(--muted);line-height:1.35}
+    label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
+    input,select{
+      width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;
+      border:1px solid var(--border);background:var(--panel);color:var(--fg);outline:none
+    }
+    .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .toggle{display:flex;gap:8px;align-items:center;font-size:12px;background:var(--panel);border:1px solid var(--border);padding:8px 10px;border-radius:12px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+    .chip{padding:7px 10px;border-radius:999px;border:1px solid var(--border);background:var(--panel);font-size:12px;cursor:pointer;user-select:none}
+    .chip.active{border-color:var(--accent);background:var(--panel2)}
+
+    /* Results */
+    .results{display:grid;gap:12px}
+    .job{background:var(--panel);border:1px solid color-mix(in oklab, var(--border) 85%, transparent);border-radius:16px;padding:14px;display:grid;gap:8px}
+    .meta{display:flex;flex-wrap:wrap;gap:8px;font-size:12px;color:var(--muted)}
+    .meta .tag{padding:4px 10px;border-radius:999px;border:1px solid var(--border);background:var(--panel2);color:var(--fg)}
+    .tag.good{border-color:var(--good)}
+    .tag.bad{border-color:var(--bad)}
+    .small{font-size:12px;color:var(--muted);line-height:1.35}
+    .error{color:color-mix(in oklab, var(--bad) 90%, var(--fg))}
+    .star{border:1px solid var(--border);background:var(--panel2);color:var(--fg);border-radius:12px;padding:8px 10px;cursor:pointer}
+    .star.saved{border-color:#ffd36a}
+
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+    .spacer{flex:1}
+    .mini{font-size:12px;color:var(--muted)}
+
+    /* Loading skeleton */
+    .skeleton{border-radius:16px;border:1px solid var(--border);background:var(--panel);padding:14px}
+    .sk-line{height:10px;border-radius:999px;background:var(--skeleton);margin:10px 0}
+    .sk-line.w60{width:60%}.sk-line.w40{width:40%}.sk-line.w90{width:90%}
+
+    /* Toast */
+    .toast{
+      position:fixed;right:18px;bottom:18px;z-index:60;
+      background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:10px 12px;
+      font-size:12px;opacity:0;transform:translateY(8px);transition:.2s;
+      max-width:360px;box-shadow:0 10px 30px var(--shadow)
+    }
+    .toast.show{opacity:1;transform:translateY(0)}
+
+    /* Search panels */
+    .panel-title{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+    .panel-title b{font-size:12px}
+    .panel-title button{font-size:12px}
+    .list{display:grid;gap:8px;margin-top:8px}
+    .item{
+      display:flex;gap:8px;align-items:center;justify-content:space-between;
+      padding:8px 10px;border-radius:12px;border:1px solid var(--border);background:var(--panel);
+      font-size:12px;cursor:pointer
+    }
+    .item:hover{border-color:color-mix(in oklab, var(--accent) 55%, var(--border))}
+    .item .left{display:flex;gap:8px;align-items:center;min-width:0}
+    .item .q{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px}
+    .item .actions{display:flex;gap:6px}
+    .iconbtn{
+      border:1px solid var(--border);background:var(--panel2);color:var(--fg);
+      border-radius:10px;padding:6px 8px;cursor:pointer;font-size:12px
+    }
+  </style>
+</head>
+
+<body>
+<div class="page">
+
+  <!-- NAVBAR -->
+  <div class="nav">
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="logo">JF</div>
+        <div class="brand-title">
+          <b>Job Finder</b>
+          <span>Freshers & Interns • India + Foreign</span>
+        </div>
+      </div>
+
+      <div class="pill" id="modePill">
+        <span>View:</span> <strong id="viewText">Daily Feed</strong>
+      </div>
+
+      <div class="nav-actions">
+        <div class="seg" title="Switch mode">
+          <button id="segIndia" class="active">India</button>
+          <button id="segForeign">Foreign</button>
+          <button id="segBookmarks">Bookmarks (<span id="bmCount">0</span>)</button>
+        </div>
+
+        <button id="navDaily" class="btn secondary" type="button">Daily</button>
+        <button id="navSearch" class="btn" type="button">Search</button>
+        <button id="resetBtn" class="btn secondary" type="button" style="flex:1">Reset</button>
+
+        <button id="navRefresh" class="btn secondary" type="button">Refresh</button>
+        <button id="themeBtn" class="btn secondary" type="button" title="Toggle light/dark">🌙</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="grid">
+
+      <!-- SIDEBAR -->
+      <div class="card">
+        <h1>Search & Filters</h1>
+        <div class="hint">
+          Default shows <b>Daily Feed</b>. Results switch to <b>Search</b> after you search.
+          Press <b>Enter</b> to search.
+        </div>
+
+        <label>Job Title</label>
+        <input id="title" placeholder="e.g., Python Developer, Data Analyst, AI Intern"/>
+
+        <div class="row">
+          <div style="flex:1">
+            <label>City</label>
+            <input id="city" placeholder="e.g., Delhi, Bangalore, Toronto"/>
+          </div>
+          <div style="flex:1" id="countryWrap" style="display:none">
+            <label>Country</label>
+            <select id="country">
+              <option value="all">All</option>
+              <option value="canada">Canada</option>
+              <option value="germany">Germany</option>
+              <option value="netherlands">Netherlands</option>
+              <option value="ireland">Ireland</option>
+              <option value="uk">United Kingdom</option>
+              <option value="australia">Australia</option>
+              <option value="new zealand">New Zealand</option>
+              <option value="singapore">Singapore</option>
+              <option value="sweden">Sweden</option>
+              <option value="denmark">Denmark</option>
+              <option value="norway">Norway</option>
+              <option value="finland">Finland</option>
+              <option value="switzerland">Switzerland</option>
+              <option value="austria">Austria</option>
+              <option value="belgium">Belgium</option>
+              <option value="france">France</option>
+              <option value="spain">Spain</option>
+              <option value="portugal">Portugal</option>
+              <option value="czech">Czech Republic</option>
+              <option value="poland">Poland</option>
+              <option value="hungary">Hungary</option>
+              <option value="romania">Romania</option>
+              <option value="uae">UAE</option>
+              <option value="qatar">Qatar</option>
+              <option value="saudi">Saudi Arabia</option>
+              <option value="japan">Japan</option>
+              <option value="korea">South Korea</option>
+              <option value="us">United States</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toolbar">
+          <div class="toggle">
+            <span class="mini">Sort:</span>
+            <select id="sort">
+              <option value="newest">Newest (if dates exist)</option>
+              <option value="relevance">Relevance</option>
+            </select>
+          </div>
+
+          <div class="toggle">
+            <input type="checkbox" id="nearYou"/>
+            <span>Jobs near you</span>
+          </div>
+        </div>
+
+        <div class="row" style="margin-top:10px">
+          <div class="toggle"><input type="checkbox" id="remoteOnly"/> Remote only</div>
+          <div class="toggle"><input type="checkbox" id="internshipOnly" checked/> Internship only</div>
+          <div class="toggle"><input type="checkbox" id="fresherOnly" checked/> Fresher/Entry only</div>
+          <div class="toggle" id="visaWrap" style="display:none"><input type="checkbox" id="visaOnly"/> Visa only</div>
+        </div>
+
+        <!-- Recommended chips -->
+        <div class="chips" id="chips">
+          <div class="chip" data-q="python intern">Python</div>
+          <div class="chip" data-q="data analyst intern">Data</div>
+          <div class="chip" data-q="machine learning intern">AI/ML</div>
+          <div class="chip" data-q="generative ai intern">GenAI</div>
+          <div class="chip" data-q="backend intern">Backend</div>
+          <div class="chip" data-q="frontend intern">Frontend</div>
+          <div class="chip" data-q="full stack intern">Full Stack</div>
+          <div class="chip" data-q="devops intern">DevOps</div>
+          <div class="chip" data-q="cloud intern">Cloud</div>
+          <div class="chip" data-q="graduate software engineer">Graduate</div>
+        </div>
+
+        <div class="row" style="margin-top:12px">
+          <button id="dailyBtn" class="btn secondary" type="button" style="flex:1">Daily Feed</button>
+          <button id="btn" class="btn" type="button" style="flex:1">Search</button>
+        </div>
+
+        <div class="hint" style="margin-top:10px" id="status">Loading…</div>
+
+        <!-- Search History -->
+        <div class="panel-title">
+          <b>Search History</b>
+          <button class="btn secondary" id="clearHistoryBtn" type="button">Clear</button>
+        </div>
+        <div class="hint">Click any item to run that search again.</div>
+        <div class="list" id="historyList"></div>
+
+        <!-- Saved Searches -->
+        <div class="panel-title">
+          <b>Saved Searches</b>
+          <button class="btn secondary" id="clearSavedBtn" type="button">Clear</button>
+        </div>
+        <div class="hint">Save searches you use often (pins).</div>
+        <div class="list" id="savedList"></div>
+      </div>
+
+      <!-- RESULTS -->
+      <div class="results" id="results"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* --------------------
+   State
+-------------------- */
+let TAB = "india";      // india | foreign | bookmarks
+let VIEW = "daily";     // daily | search | bookmarks
+let lastResults = [];
+
+/* --------------------
+   Elements
+-------------------- */
+const resultsEl = document.getElementById("results");
+const statusEl  = document.getElementById("status");
+const countryWrap = document.getElementById("countryWrap");
+const visaWrap = document.getElementById("visaWrap");
+const viewText = document.getElementById("viewText");
+
+const btn = document.getElementById("btn");
+const dailyBtn = document.getElementById("dailyBtn");
+
+const navDaily = document.getElementById("navDaily");
+const navSearch = document.getElementById("navSearch");
+const navRefresh = document.getElementById("navRefresh");
+const themeBtn = document.getElementById("themeBtn");
+
+const segIndia = document.getElementById("segIndia");
+const segForeign = document.getElementById("segForeign");
+const segBookmarks = document.getElementById("segBookmarks");
+
+const toastEl = document.getElementById("toast");
+
+const bmCountEl = document.getElementById("bmCount");
+const historyListEl = document.getElementById("historyList");
+const savedListEl = document.getElementById("savedList");
+const clearHistoryBtn = document.getElementById("clearHistoryBtn");
+const clearSavedBtn = document.getElementById("clearSavedBtn");
+// ✅ Filter toggle containers (we hide/show these)
+const internshipToggle = document.getElementById("internshipOnly").closest(".toggle");
+const fresherToggle = document.getElementById("fresherOnly").closest(".toggle");
+
+/* --------------------
+   Utilities
+-------------------- */
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add("show");
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1600);
+}
+function escapeHtml(s){
+  return (s||"").replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;");
+}
+function visaPill(v){
+  if (!v) return "";
+  const cls = v === "Likely" ? "good" : v === "Unlikely" ? "bad" : "";
+  return `<span class="tag ${cls}">🛂 Visa: ${escapeHtml(v)}</span>`;
+}
+function setView(v){
+  VIEW = v;
+  viewText.textContent = (v === "daily") ? "Daily Feed" : (v === "search") ? "Search Results" : "Bookmarks";
+  const hideStrict = (VIEW === "daily");
+  if (internshipToggle) internshipToggle.style.display = hideStrict ? "none" : "flex";
+  if (fresherToggle) fresherToggle.style.display = hideStrict ? "none" : "flex";
+}
+
+/* --------------------
+   Theme (Dark/Light)
+-------------------- */
+const THEME_KEY = "jf_theme_v1";
+function setTheme(mode){
+  document.body.classList.toggle("light", mode === "light");
+  themeBtn.textContent = (mode === "light") ? "🌙" : "☀️";
+  localStorage.setItem(THEME_KEY, mode);
+}
+function initTheme(){
+  const saved = localStorage.getItem(THEME_KEY);
+  if (saved === "light" || saved === "dark") return setTheme(saved);
+  // default dark
+  setTheme("dark");
+}
+themeBtn.onclick = () => {
+  const current = document.body.classList.contains("light") ? "light" : "dark";
+  setTheme(current === "light" ? "dark" : "light");
+};
+
+/* --------------------
+   Bookmarks
+-------------------- */
+const BM_KEY = "job_bookmarks_v1";
+
+function getBookmarks(){
+  try { return JSON.parse(localStorage.getItem(BM_KEY) || "[]"); } catch { return []; }
+}
+function setBookmarks(arr){
+  localStorage.setItem(BM_KEY, JSON.stringify(arr));
+  bmCountEl.textContent = String(arr.length);
+}
+function jobId(j){
+  return (j.apply_link || "") + "||" + (j.title || "") + "||" + (j.company || "");
+}
+function isBookmarked(j){
+  const id = jobId(j);
+  return getBookmarks().some(x => x.id === id);
+}
+function toggleBookmark(j){
+  const id = jobId(j);
+  let bms = getBookmarks();
+  if (bms.some(x => x.id === id)){
+    bms = bms.filter(x => x.id !== id);
+    toast("Removed bookmark");
+  } else {
+    bms.unshift({ id, job: j, saved_at: new Date().toISOString() });
+    bms = bms.slice(0, 200);
+    toast("Saved to bookmarks");
+  }
+  setBookmarks(bms);
+}
+
+/* --------------------
+   Search history & saved searches
+-------------------- */
+const HISTORY_KEY = "jf_search_history_v1";
+const SAVED_KEY   = "jf_saved_searches_v1";
+
+function getHistory(){ try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch { return []; } }
+function setHistory(arr){ localStorage.setItem(HISTORY_KEY, JSON.stringify(arr)); renderHistory(); }
+
+function getSaved(){ try { return JSON.parse(localStorage.getItem(SAVED_KEY) || "[]"); } catch { return []; } }
+function setSaved(arr){ localStorage.setItem(SAVED_KEY, JSON.stringify(arr)); renderSaved(); }
+
+function currentSearchPayload(){
+  // payload that can re-run a search exactly
+  const title = document.getElementById("title").value.trim();
+  const city  = document.getElementById("city").value.trim();
+  const country = (TAB === "foreign") ? document.getElementById("country").value : "all";
+  const nearYou = document.getElementById("nearYou").checked;
+
+  return {
+    tab: TAB,
+    title: title || "intern",
+    location: nearYou ? buildNearYouLocation(city, country) : "",
+    country,
+    remote_only: document.getElementById("remoteOnly").checked,
+    internship_only: document.getElementById("internshipOnly").checked,
+    fresher_only: document.getElementById("fresherOnly").checked,
+    visa_only: (TAB === "foreign") ? document.getElementById("visaOnly").checked : false,
+    sort: document.getElementById("sort").value
+  };
+}
+document.getElementById("resetBtn").onclick = () => {
+  document.getElementById("remoteOnly").checked = false;
+  document.getElementById("internshipOnly").checked = true;
+  document.getElementById("fresherOnly").checked = true;
+  if (document.getElementById("visaOnly")) document.getElementById("visaOnly").checked = false;
+  document.getElementById("nearYou").checked = false;
+  document.getElementById("city").value = "";
+  document.getElementById("title").value = "";
+  document.getElementById("sort").value = "newest";
+  if (document.getElementById("country")) document.getElementById("country").value = "all";
+  setView("daily");
+  loadDailyFeed();
+};
+
+
+function buildNearYouLocation(city, country){
+  if (TAB === "foreign"){
+    if (city && country && country !== "all") return `${city} ${country}`;
+    if (city) return city;
+    if (country && country !== "all") return country;
+    return "";
+  }
+  return city || "India";
+}
+
+function payloadLabel(p){
+  const parts = [];
+  parts.push(p.tab === "foreign" ? "🌍" : "🇮🇳");
+  parts.push(p.title);
+  if (p.location) parts.push("• " + p.location);
+  if (p.tab === "foreign" && p.country && p.country !== "all") parts.push("• " + p.country);
+  if (p.remote_only) parts.push("• remote");
+  if (p.visa_only) parts.push("• visa");
+  return parts.join(" ");
+}
+
+function pushHistory(payload){
+  const label = payloadLabel(payload);
+  const id = JSON.stringify(payload);
+  let h = getHistory();
+
+  // remove duplicates
+  h = h.filter(x => x.id !== id);
+
+  h.unshift({ id, payload, label, at: new Date().toISOString() });
+  h = h.slice(0, 20);
+  setHistory(h);
+}
+
+function saveCurrentSearch(){
+  const payload = currentSearchPayload();
+  const label = payloadLabel(payload);
+  const id = JSON.stringify(payload);
+
+  let s = getSaved();
+  if (s.some(x => x.id === id)){
+    toast("Already saved");
+    return;
+  }
+  s.unshift({ id, payload, label, at: new Date().toISOString() });
+  s = s.slice(0, 30);
+  setSaved(s);
+  toast("Saved search");
+}
+
+function removeSaved(id){
+  const s = getSaved().filter(x => x.id !== id);
+  setSaved(s);
+  toast("Removed saved search");
+}
+
+function renderHistory(){
+  const h = getHistory();
+  historyListEl.innerHTML = "";
+  if (!h.length){
+    historyListEl.innerHTML = `<div class="hint">No searches yet. Try a chip or search.</div>`;
+    return;
+  }
+  for (const it of h){
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = `
+      <div class="left">
+        <span class="q" title="${escapeHtml(it.label)}">${escapeHtml(it.label)}</span>
+      </div>
+      <div class="actions">
+        <button class="iconbtn" data-act="pin" data-id="${escapeHtml(it.id)}" title="Save search">📌</button>
+      </div>
+    `;
+    div.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (btn) return; // handled below
+      runSearchFromPayload(it.payload);
+    });
+    div.querySelector('[data-act="pin"]').addEventListener("click", (e) => {
+      e.stopPropagation();
+      // save from history item
+      let s = getSaved();
+      if (!s.some(x => x.id === it.id)){
+        s.unshift({ id: it.id, payload: it.payload, label: it.label, at: new Date().toISOString() });
+        s = s.slice(0, 30);
+        setSaved(s);
+        toast("Saved search");
+      } else {
+        toast("Already saved");
+      }
+    });
+    historyListEl.appendChild(div);
+  }
+}
+
+function renderSaved(){
+  const s = getSaved();
+  savedListEl.innerHTML = "";
+  if (!s.length){
+    savedListEl.innerHTML = `<div class="hint">No saved searches. Click 📌 in history or save a search.</div>`;
+    return;
+  }
+  for (const it of s){
+    const div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = `
+      <div class="left">
+        <span class="q" title="${escapeHtml(it.label)}">${escapeHtml(it.label)}</span>
+      </div>
+      <div class="actions">
+        <button class="iconbtn" data-act="run" title="Run search">▶</button>
+        <button class="iconbtn" data-act="del" title="Remove">🗑</button>
+      </div>
+    `;
+    div.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (btn) return;
+      runSearchFromPayload(it.payload);
+    });
+    div.querySelector('[data-act="run"]').addEventListener("click", (e) => {
+      e.stopPropagation();
+      runSearchFromPayload(it.payload);
+    });
+    div.querySelector('[data-act="del"]').addEventListener("click", (e) => {
+      e.stopPropagation();
+      removeSaved(it.id);
+    });
+    savedListEl.appendChild(div);
+  }
+}
+
+clearHistoryBtn.onclick = () => { setHistory([]); toast("Cleared history"); };
+clearSavedBtn.onclick = () => { setSaved([]); toast("Cleared saved searches"); };
+
+/* --------------------
+   Sorting
+-------------------- */
+function parseDate(d){
+  if (!d) return null;
+  const t = Date.parse(d);
+  return Number.isFinite(t) ? t : null;
+}
+function sortResults(list){
+  const mode = document.getElementById("sort").value;
+  const arr = [...list];
+  if (mode === "newest"){
+    arr.sort((a,b) => {
+      const da = parseDate(a.date_posted);
+      const db = parseDate(b.date_posted);
+      if (da !== null && db !== null) return db - da;
+      if (da !== null && db === null) return -1;
+      if (da === null && db !== null) return 1;
+      return 0;
+    });
+  }
+  return arr;
+}
+document.getElementById("sort").addEventListener("change", () => {
+  renderJobs(sortResults(lastResults));
+});
+
+/* --------------------
+   Mode switching
+-------------------- */
+function setMode(tab){
+  TAB = tab;
+  const showForeign = (tab === "foreign");
+  const isBookmarks = (tab === "bookmarks");
+
+  countryWrap.style.display = showForeign ? "block" : "none";
+  visaWrap.style.display = showForeign ? "flex" : "none";
+
+  segIndia.classList.toggle("active", tab === "india");
+  segForeign.classList.toggle("active", tab === "foreign");
+  segBookmarks.classList.toggle("active", tab === "bookmarks");
+
+  if (isBookmarks){
+    setView("bookmarks");
+    loadBookmarksView();
+  } else {
+    // default view after switching tabs is daily feed
+    setView("daily");
+    loadDailyFeed();
+  }
+}
+segIndia.onclick = () => setMode("india");
+segForeign.onclick = () => setMode("foreign");
+segBookmarks.onclick = () => setMode("bookmarks");
+
+/* --------------------
+   Chips interaction
+-------------------- */
+document.getElementById("chips").addEventListener("click", (e) => {
+  const chip = e.target.closest(".chip");
+  if (!chip) return;
+  document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+  chip.classList.add("active");
+  document.getElementById("title").value = chip.getAttribute("data-q");
+  loadSearch();
+});
+
+/* --------------------
+   Rendering
+-------------------- */
+function renderSkeleton(n=6){
+  resultsEl.innerHTML = "";
+  for (let i=0;i<n;i++){
+    const d = document.createElement("div");
+    d.className = "skeleton";
+    d.innerHTML = `
+      <div class="sk-line w60"></div>
+      <div class="sk-line w40"></div>
+      <div class="sk-line w90"></div>
+      <div class="sk-line w60"></div>
+    `;
+    resultsEl.appendChild(d);
+  }
+}
+
+function renderJobs(jobs){
+  resultsEl.innerHTML = "";
+  lastResults = jobs;
+
+  if (!jobs.length){
+    resultsEl.innerHTML = `
+      <div class="card">
+        <div class="error">No jobs found. Try a different search/chip or relax filters.</div>
+        <div class="hint" style="margin-top:8px">Tip: Click <b>Daily</b> to return to default feed.</div>
+      </div>`;
+    return;
+  }
+
+  for (const j of jobs){
+    const saved = isBookmarked(j);
+    const dateText = j.date_posted ? `<span class="tag">🗓 ${escapeHtml(String(j.date_posted).slice(0,16))}</span>` : "";
+
+    const div = document.createElement("div");
+    div.className = "job";
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start">
+        <div>
+          <div style="font-weight:900">${escapeHtml(j.title)}</div>
+          <div class="meta" style="margin-top:8px">
+            <span class="tag">🏢 ${escapeHtml(j.company)}</span>
+            <span class="tag">📍 ${escapeHtml(j.location)}</span>
+            <span class="tag">🔎 ${escapeHtml(j.source)}</span>
+            ${dateText}
+            ${visaPill(j.visa_sponsorship)}
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button class="star ${saved ? "saved" : ""}" data-id="${escapeHtml(jobId(j))}">
+            ${saved ? "★ Saved" : "☆ Save"}
+          </button>
+          <a href="${j.apply_link}" target="_blank" rel="noopener">Apply ↗</a>
+        </div>
+      </div>
+      <div class="small">${escapeHtml((j.description||"").slice(0, 360))}...</div>
+    `;
+    resultsEl.appendChild(div);
+  }
+}
+
+resultsEl.addEventListener("click", (e) => {
+  const b = e.target.closest("button.star");
+  if (!b) return;
+  const id = b.getAttribute("data-id");
+  const j = lastResults.find(x => jobId(x) === id);
+  if (!j) return;
+  toggleBookmark(j);
+
+  const saved = isBookmarked(j);
+  b.classList.toggle("saved", saved);
+  b.textContent = saved ? "★ Saved" : "☆ Save";
+});
+
+/* --------------------
+   API calls
+-------------------- */
+async function loadDailyFeed(){
+  if (TAB === "bookmarks") return;
+
+  renderSkeleton();
+  statusEl.textContent = "Loading daily jobs...";
+
+  const country = (TAB === "foreign") ? document.getElementById("country").value : "all";
+  const visa_only = (TAB === "foreign" && document.getElementById("visaOnly").checked) ? "true" : "false";
+
+  const url = new URL(window.location.origin + "/api/daily");
+  url.searchParams.set("tab", TAB);
+  url.searchParams.set("country", country);
+  url.searchParams.set("visa_only", visa_only);
+  url.searchParams.set("limit", "15");
+
+  const res = await fetch(url.toString());
+  const data = await res.json();
+
+  if (!res.ok){
+    resultsEl.innerHTML = `<div class="card"><div class="error">${escapeHtml(data.error || "Failed to load daily feed")}</div></div>`;
+    return;
+  }
+
+  setView("daily");
+  statusEl.textContent = `Showing ${data.count} jobs (Daily Feed).`;
+
+  renderJobs(sortResults(data.results || []));
+}
+
+async function loadSearch(){
+  if (TAB === "bookmarks") return;
+
+  renderSkeleton();
+  statusEl.textContent = "Searching...";
+
+  const title = document.getElementById("title").value.trim();
+  const country = (TAB === "foreign") ? document.getElementById("country").value : "all";
+  const location = document.getElementById("nearYou").checked
+    ? buildNearYouLocation(document.getElementById("city").value.trim(), country)
+    : "";
+
+  const remote_only = document.getElementById("remoteOnly").checked ? "true" : "false";
+  const internship_only = document.getElementById("internshipOnly").checked ? "true" : "false";
+  const fresher_only = document.getElementById("fresherOnly").checked ? "true" : "false";
+  const visa_only = (TAB === "foreign" && document.getElementById("visaOnly").checked) ? "true" : "false";
+
+  try{
+    const url = new URL(window.location.origin + "/api/jobs");
+    url.searchParams.set("title", title || "intern");
+    url.searchParams.set("location", location);
+    url.searchParams.set("tab", TAB);
+    url.searchParams.set("country", country);
+    url.searchParams.set("remote_only", remote_only);
+    url.searchParams.set("internship_only", internship_only);
+    url.searchParams.set("fresher_only", fresher_only);
+    url.searchParams.set("visa_only", visa_only);
+    url.searchParams.set("limit", "30");
+
+    const res = await fetch(url.toString());
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Search failed");
+
+    // Save to history (this is the key behavior you asked)
+    const payload = {
+      tab: TAB,
+      title: title || "intern",
+      location,
+      country,
+      remote_only: remote_only === "true",
+      internship_only: internship_only === "true",
+      fresher_only: fresher_only === "true",
+      visa_only: visa_only === "true",
+      sort: document.getElementById("sort").value
+    };
+    pushHistory(payload);
+
+    setView("search");
+    statusEl.textContent = `Found ${data.count} jobs. (Search Results)`;
+    renderJobs(sortResults(data.results || []));
+  } catch(e){
+    resultsEl.innerHTML = `<div class="card"><div class="error">${escapeHtml(e.message)}</div></div>`;
+  }
+}
+
+function loadBookmarksView(){
+  const bms = getBookmarks();
+  setView("bookmarks");
+  statusEl.textContent = `Bookmarked jobs: ${bms.length}`;
+  const jobs = bms.map(x => x.job);
+  renderJobs(sortResults(jobs));
+}
+
+/* Run search from history/saved payload */
+function runSearchFromPayload(p){
+  // Switch mode first
+  setMode(p.tab);
+
+  // Apply fields
+  document.getElementById("title").value = p.title || "";
+  document.getElementById("nearYou").checked = Boolean(p.location);
+  document.getElementById("city").value = p.location || "";
+
+  if (p.tab === "foreign"){
+    document.getElementById("country").value = p.country || "all";
+    document.getElementById("visaOnly").checked = Boolean(p.visa_only);
+  }
+  document.getElementById("remoteOnly").checked = Boolean(p.remote_only);
+  document.getElementById("internshipOnly").checked = Boolean(p.internship_only);
+  document.getElementById("fresherOnly").checked = Boolean(p.fresher_only);
+  document.getElementById("sort").value = p.sort || "newest";
+
+  // Now run actual search
+  loadSearch();
+}
+
+/* Save search shortcut: Ctrl+S */
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s"){
+    e.preventDefault();
+    if (TAB !== "bookmarks") saveCurrentSearch();
+  }
+});
+
+/* Enter triggers search */
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && TAB !== "bookmarks"){
+    loadSearch();
+  }
+});
+
+/* Buttons */
+btn.onclick = loadSearch;
+dailyBtn.onclick = loadDailyFeed;
+
+navDaily.onclick = loadDailyFeed;
+navSearch.onclick = loadSearch;
+navRefresh.onclick = () => (TAB === "bookmarks" ? loadBookmarksView() : (VIEW === "search" ? loadSearch() : loadDailyFeed()));
+
+/* Add a "Save current search" button via double click on Search */
+navSearch.ondblclick = () => { saveCurrentSearch(); };
+
+/* Init */
+window.addEventListener("load", () => {
+  initTheme();
+
+  setBookmarks(getBookmarks()); // refresh count
+  renderHistory();
+  renderSaved();
+
+  // Default behavior you requested:
+  // Show default data (Daily feed) on load.
+  setMode("india"); // auto calls daily feed
+});
+</script>
+</body>
+</html>
